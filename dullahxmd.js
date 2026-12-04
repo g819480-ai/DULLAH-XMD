@@ -1,22 +1,37 @@
+
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 
 async function startBot() {
+  console.log('🚀 Starting DULLAH-XMD...');
+
+  const candidates = [
+    'index.js',
+    'dullah.js',
+    'bot.js',
+    'main.js'
+  ];
+
+  const mainFile = candidates
+    .map(file => path.join(__dirname, file))
+    .find(file => fs.existsSync(file));
+
+  if (!mainFile) {
+    console.error('❌ No main bot file found.');
+    console.error('Available files:', fs.readdirSync(__dirname));
+    process.exit(1);
+  }
+
+  console.log(`📂 Loading ${path.basename(mainFile)}...`);
+
   try {
-    const mainFile = path.join(__dirname, 'index.js');
-
-    console.log('🚀 Starting DULLAH-XMD...');
-
-    // Load the local bot entry point instead of downloading and
-    // executing unverified code from an external website.
     require(mainFile);
-
-    console.log('✅ DULLAH-XMD startup file loaded successfully!');
+    console.log('✅ DULLAH-XMD startup file loaded!');
   } catch (error) {
-    console.error('❌ DULLAH-XMD startup failed:', error);
-
-    process.exitCode = 1;
+    console.error('❌ Bot startup failed:', error);
+    process.exit(1);
   }
 }
 
